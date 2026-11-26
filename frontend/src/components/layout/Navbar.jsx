@@ -24,7 +24,7 @@ export const Navbar = () => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <header className="bg-white border-b border-slate-200 dark:bg-slate-800 dark:border-slate-700 sticky top-0 z-40 transition-colors duration-200">
+    <header className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200/90 dark:border-slate-800 sticky top-0 z-40 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Brand & Left Navigation */}
@@ -38,34 +38,34 @@ export const Navbar = () => {
               </div>
               <div className="flex flex-col">
                 <span className="leading-tight tracking-tight">AutoDesk</span>
-                <span className="text-[10px] font-normal text-slate-400 dark:text-slate-400 leading-none">Support System</span>
+                <span className="text-[10px] font-medium text-slate-400 dark:text-slate-400 leading-none">Support System</span>
               </div>
             </Link>
 
             {/* Navigation Links */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden md:flex items-center gap-1.5">
               {isAdmin ? (
                 <>
                   <Link
                     to="/admin/dashboard"
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                       isActive('/admin/dashboard')
-                        ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-700/60'
+                        ? 'bg-brand-50 text-brand-700 border border-brand-200/80 dark:bg-brand-950/70 dark:text-brand-300 dark:border-brand-800/80 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800'
                     }`}
                   >
-                    <LayoutDashboard className="w-4 h-4" />
+                    <LayoutDashboard className="w-3.5 h-3.5" />
                     Overview
                   </Link>
                   <Link
                     to="/admin/tickets"
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                       isActive('/admin/tickets')
-                        ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-700/60'
+                        ? 'bg-brand-50 text-brand-700 border border-brand-200/80 dark:bg-brand-950/70 dark:text-brand-300 dark:border-brand-800/80 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800'
                     }`}
                   >
-                    <Inbox className="w-4 h-4" />
+                    <Inbox className="w-3.5 h-3.5" />
                     Ticket Queue
                   </Link>
                 </>
@@ -73,24 +73,24 @@ export const Navbar = () => {
                 <>
                   <Link
                     to="/dashboard"
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                       isActive('/dashboard')
-                        ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-700/60'
+                        ? 'bg-brand-50 text-brand-700 border border-brand-200/80 dark:bg-brand-950/70 dark:text-brand-300 dark:border-brand-800/80 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800'
                     }`}
                   >
-                    <Ticket className="w-4 h-4" />
+                    <Ticket className="w-3.5 h-3.5" />
                     My Tickets
                   </Link>
                   <Link
                     to="/tickets/create"
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                       isActive('/tickets/create')
-                        ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-700/60'
+                        ? 'bg-brand-50 text-brand-700 border border-brand-200/80 dark:bg-brand-950/70 dark:text-brand-300 dark:border-brand-800/80 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800'
                     }`}
                   >
-                    <PlusCircle className="w-4 h-4" />
+                    <PlusCircle className="w-3.5 h-3.5" />
                     New Ticket
                   </Link>
                 </>
@@ -99,32 +99,36 @@ export const Navbar = () => {
           </div>
 
           {/* Right Header Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             {/* Create ticket quick CTA for regular users */}
             {!isAdmin && (
               <button
                 onClick={() => navigate('/tickets/create')}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-xs transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-xs transition-colors"
               >
-                <PlusCircle className="w-4 h-4" />
+                <PlusCircle className="w-3.5 h-3.5" />
                 Submit Ticket
               </button>
             )}
 
-            {/* Dark Mode Theme Toggle Button */}
+            {/* Dark / Light Theme Toggle Button */}
             <button
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-amber-300 dark:hover:bg-slate-700 transition-colors"
+              className="p-2 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/80 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shadow-2xs"
             >
-              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+              {isDark ? (
+                <Sun className="w-4 h-4 text-amber-400 transition-transform hover:rotate-45" />
+              ) : (
+                <Moon className="w-4 h-4 text-slate-600 transition-transform hover:-rotate-12" />
+              )}
             </button>
 
             {/* In-app Notifications */}
             <NotificationDropdown />
 
-            <div className="h-6 w-px bg-slate-200 dark:bg-slate-700" />
+            <div className="h-5 w-px bg-slate-200 dark:bg-slate-800" />
 
             {/* User Profile Info */}
             <div className="flex items-center gap-3">

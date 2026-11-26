@@ -71,61 +71,61 @@ export const AdminDashboard = () => {
 
       {/* Overview Stat Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs transition-colors">
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs transition-colors">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
             Total Tickets
           </span>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">{overview.total || 0}</span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
               <Inbox className="w-3.5 h-3.5" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs transition-colors">
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs transition-colors">
           <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">
             Open
           </span>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">{overview.open || 0}</span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <AlertCircle className="w-3.5 h-3.5" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs transition-colors">
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs transition-colors">
           <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">
             In Progress
           </span>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">{overview.inProgress || 0}</span>
-            <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <Clock className="w-3.5 h-3.5" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs transition-colors">
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs transition-colors">
           <span className="text-xs font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider block">
             Resolved
           </span>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">{overview.resolved || 0}</span>
-            <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/70 text-purple-600 dark:text-purple-400 flex items-center justify-center">
               <CheckCircle2 className="w-3.5 h-3.5" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs col-span-2 md:col-span-1 transition-colors">
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs col-span-2 md:col-span-1 transition-colors">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
             Closed
           </span>
           <div className="flex items-baseline justify-between mt-2">
             <span className="text-2xl font-bold text-slate-900 dark:text-white">{overview.closed || 0}</span>
-            <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center">
               <XCircle className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -134,8 +134,8 @@ export const AdminDashboard = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Priority Distribution Chart */}
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs p-6 space-y-6 transition-colors">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6 space-y-6 transition-colors">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-brand-600 dark:text-brand-400" />
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Priority Breakdown</h2>
@@ -151,7 +151,7 @@ export const AdminDashboard = () => {
                   {Math.round(((priorityDistribution.URGENT || 0) / totalPriorityCount) * 100)}%)
                 </span>
               </div>
-              <div className="h-2 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-rose-500 rounded-full"
                   style={{
@@ -169,7 +169,7 @@ export const AdminDashboard = () => {
                   {Math.round(((priorityDistribution.HIGH || 0) / totalPriorityCount) * 100)}%)
                 </span>
               </div>
-              <div className="h-2 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-amber-500 rounded-full"
                   style={{
@@ -187,7 +187,7 @@ export const AdminDashboard = () => {
                   {Math.round(((priorityDistribution.MEDIUM || 0) / totalPriorityCount) * 100)}%)
                 </span>
               </div>
-              <div className="h-2 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-sky-500 rounded-full"
                   style={{
@@ -205,9 +205,9 @@ export const AdminDashboard = () => {
                   {Math.round(((priorityDistribution.LOW || 0) / totalPriorityCount) * 100)}%)
                 </span>
               </div>
-              <div className="h-2 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-slate-400 dark:bg-slate-500 rounded-full"
+                  className="h-full bg-slate-400 dark:bg-slate-600 rounded-full"
                   style={{
                     width: `${((priorityDistribution.LOW || 0) / totalPriorityCount) * 100}%`,
                   }}
@@ -218,8 +218,8 @@ export const AdminDashboard = () => {
         </div>
 
         {/* Live System Activity Feed */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs p-6 space-y-4 transition-colors">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6 space-y-4 transition-colors">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-brand-600 dark:text-brand-400" />
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Recent Helpdesk Activity</h2>
@@ -227,7 +227,7 @@ export const AdminDashboard = () => {
             <span className="text-xs text-slate-400 dark:text-slate-400">Node EventEmitter Log</span>
           </div>
 
-          <div className="divide-y divide-slate-100 dark:divide-slate-700 max-h-96 overflow-y-auto">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-96 overflow-y-auto">
             {recentActivities.length === 0 ? (
               <div className="py-8 text-center text-xs text-slate-400 dark:text-slate-500">
                 No recent activity recorded yet.
@@ -254,7 +254,7 @@ export const AdminDashboard = () => {
                       </Link>
                     )}
                   </div>
-                  <span className="text-[11px] text-slate-400 dark:text-slate-400 whitespace-nowrap">
+                  <span className="text-[11px] text-slate-400 dark:text-slate-500 whitespace-nowrap">
                     {new Date(act.createdAt).toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',

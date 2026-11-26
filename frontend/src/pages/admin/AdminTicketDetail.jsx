@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import api from '../../api/axios';
 import { queryClient } from '../../api/queryClient';
-import { useAuth } from '../../context/AuthContext';
 import { StatusBadge, PriorityBadge, CategoryBadge, RoleBadge } from '../../components/common/Badge';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import {
@@ -19,7 +18,6 @@ import {
 
 export const AdminTicketDetail = () => {
   const { id } = useParams();
-  const { user } = useAuth();
 
   const [activeTab, setActiveTab] = useState('comments');
   const [newComment, setNewComment] = useState('');
@@ -164,7 +162,7 @@ export const AdminTicketDetail = () => {
         <div className="flex items-center gap-3">
           <Link
             to="/admin/tickets"
-            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-white dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors"
+            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-white dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-850 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-slate-800 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
@@ -192,14 +190,14 @@ export const AdminTicketDetail = () => {
         {/* Main Section */}
         <div className="lg:col-span-2 space-y-6">
           {/* User & Issue Details Card */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs p-6 space-y-4 transition-colors">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 text-xs">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6 space-y-4 transition-colors">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 text-xs">
               <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                 <User className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                 <span className="font-semibold">{ticket.createdBy?.name}</span>
-                <span className="text-slate-400 dark:text-slate-400">({ticket.createdBy?.email})</span>
+                <span className="text-slate-400 dark:text-slate-500">({ticket.createdBy?.email})</span>
               </div>
-              <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-400">
+              <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{new Date(ticket.createdAt).toLocaleString()}</span>
               </div>
@@ -211,13 +209,13 @@ export const AdminTicketDetail = () => {
           </div>
 
           {/* Discussion & Activity Tabs */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden transition-colors">
-            <div className="flex border-b border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
+            <div className="flex border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850/80">
               <button
                 onClick={() => setActiveTab('comments')}
                 className={`flex-1 py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 border-b-2 transition-colors ${
                   activeTab === 'comments'
-                    ? 'border-brand-600 text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-800'
+                    ? 'border-brand-600 text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-900'
                     : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -228,7 +226,7 @@ export const AdminTicketDetail = () => {
                 onClick={() => setActiveTab('activity')}
                 className={`flex-1 py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 border-b-2 transition-colors ${
                   activeTab === 'activity'
-                    ? 'border-brand-600 text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-800'
+                    ? 'border-brand-600 text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-900'
                     : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -254,7 +252,7 @@ export const AdminTicketDetail = () => {
                           className={`p-4 rounded-xl border text-sm space-y-2 transition-colors ${
                             isStaff
                               ? 'bg-brand-50/40 dark:bg-brand-950/40 border-brand-200/80 dark:border-brand-800/60 mr-4'
-                              : 'bg-slate-50/70 dark:bg-slate-900 border-slate-200 dark:border-slate-700 ml-4'
+                              : 'bg-slate-50/70 dark:bg-slate-850/60 border-slate-200/80 dark:border-slate-800 ml-4'
                           }`}
                         >
                           <div className="flex items-center justify-between text-xs">
@@ -264,7 +262,7 @@ export const AdminTicketDetail = () => {
                               </span>
                               <RoleBadge role={comment.author?.role} />
                             </div>
-                            <span className="text-[11px] text-slate-400 dark:text-slate-400">
+                            <span className="text-[11px] text-slate-400 dark:text-slate-500">
                               {new Date(comment.createdAt).toLocaleString(undefined, {
                                 month: 'short',
                                 day: 'numeric',
@@ -283,7 +281,7 @@ export const AdminTicketDetail = () => {
                 </div>
 
                 {/* Comment Input */}
-                <form onSubmit={handleCommentSubmit} className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+                <form onSubmit={handleCommentSubmit} className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Respond as Support Representative
                   </label>
@@ -293,7 +291,7 @@ export const AdminTicketDetail = () => {
                     onChange={(e) => setNewComment(e.target.value)}
                     placeholder="Type official response or support update for the client..."
                     required
-                    className="w-full px-3.5 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                    className="w-full px-3.5 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400"
                   />
                   <div className="flex justify-end">
                     <button
@@ -312,23 +310,23 @@ export const AdminTicketDetail = () => {
             {/* Audit Log Timeline */}
             {activeTab === 'activity' && (
               <div className="p-6">
-                <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-700">
+                <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
                   {activities.map((act) => (
                     <div key={act._id} className="relative">
-                      <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-slate-800 bg-slate-700 dark:bg-slate-400 shadow-2xs" />
+                      <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-slate-900 bg-slate-700 dark:bg-slate-400 shadow-2xs" />
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 text-xs">
                           <span className="font-semibold text-slate-800 dark:text-slate-200 font-mono">
                             {act.action}
                           </span>
-                          <span className="text-slate-400">by</span>
+                          <span className="text-slate-400 dark:text-slate-500">by</span>
                           <span className="font-medium text-slate-700 dark:text-slate-300">
                             {act.actor?.name || 'System'}
                           </span>
                           <RoleBadge role={act.actor?.role} />
                         </div>
                         {act.details && (
-                          <pre className="text-[11px] text-slate-600 dark:text-slate-300 font-mono bg-slate-50 dark:bg-slate-900 p-2 rounded-lg border border-slate-100 dark:border-slate-700 overflow-x-auto">
+                          <pre className="text-[11px] text-slate-600 dark:text-slate-300 font-mono bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg border border-slate-100 dark:border-slate-800 overflow-x-auto">
                             {JSON.stringify(act.details, null, 2)}
                           </pre>
                         )}
@@ -346,8 +344,8 @@ export const AdminTicketDetail = () => {
 
         {/* Admin Action Controls Sidebar */}
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs p-6 space-y-5 transition-colors">
-            <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6 space-y-5 transition-colors">
+            <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
               <ShieldAlert className="w-4 h-4 text-brand-600 dark:text-brand-400" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                 Staff Controls
@@ -363,7 +361,7 @@ export const AdminTicketDetail = () => {
                 value={ticket.status || ''}
                 onChange={(e) => handleStatusChange(e.target.value)}
                 disabled={updateTicketMutation.isPending}
-                className="w-full px-3 py-2 text-xs font-medium border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                className="w-full px-3 py-2 text-xs font-medium border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400"
               >
                 <option value="OPEN">OPEN</option>
                 <option value="IN_PROGRESS">IN_PROGRESS</option>
@@ -381,7 +379,7 @@ export const AdminTicketDetail = () => {
                 value={ticket.priority || ''}
                 onChange={(e) => handlePriorityChange(e.target.value)}
                 disabled={updateTicketMutation.isPending}
-                className="w-full px-3 py-2 text-xs font-medium border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                className="w-full px-3 py-2 text-xs font-medium border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400"
               >
                 <option value="LOW">LOW</option>
                 <option value="MEDIUM">MEDIUM</option>
@@ -399,7 +397,7 @@ export const AdminTicketDetail = () => {
                 value={ticket.assignedTo?._id || ticket.assignedTo || ''}
                 onChange={(e) => handleAssignChange(e.target.value)}
                 disabled={assignTicketMutation.isPending}
-                className="w-full px-3 py-2 text-xs font-medium border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                className="w-full px-3 py-2 text-xs font-medium border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400"
               >
                 <option value="">-- Unassigned --</option>
                 {admins.map((adm) => (
@@ -411,7 +409,7 @@ export const AdminTicketDetail = () => {
             </div>
 
             {/* Metadata Info */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-700 space-y-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-slate-500 dark:text-slate-400">
               <div className="flex justify-between">
                 <span>Category:</span>
                 <CategoryBadge category={ticket.category} />

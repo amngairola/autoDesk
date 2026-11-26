@@ -8,6 +8,10 @@ export default {
   theme: {
     extend: {
       colors: {
+        slate: {
+          850: '#151f32',
+          950: '#0b1120',
+        },
         brand: {
           50: '#f0f7ff',
           100: '#e0effe',

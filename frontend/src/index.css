@@ -3,12 +3,56 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --color-bg-page: #f8fafc;
+    --color-bg-card: #ffffff;
+    --color-border-card: #e2e8f0;
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #475569;
+    --color-text-muted: #64748b;
+  }
+
+  .dark {
+    --color-bg-page: #0b1120;
+    --color-bg-card: #151f32;
+    --color-border-card: #1e293b;
+    --color-text-primary: #f8fafc;
+    --color-text-secondary: #cbd5e1;
+    --color-text-muted: #94a3b8;
+  }
+
   body {
-    @apply antialiased text-slate-800 bg-slate-50 dark:bg-slate-900 dark:text-slate-100 font-sans transition-colors duration-200;
+    @apply antialiased text-slate-800 bg-slate-50 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-200;
+  }
+
+  /* Prevent text jumping on smooth color transitions */
+  *, ::before, ::after {
+    border-color: theme('colors.slate.200');
+  }
+
+  .dark *, .dark ::before, .dark ::after {
+    border-color: theme('colors.slate.800');
   }
 }
 
-/* Custom scrollbar for modern feel */
+@layer components {
+  /* Centralized reusable card token */
+  .app-card {
+    @apply bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xs transition-colors duration-200;
+  }
+
+  /* Centralized form input & select token */
+  .app-input {
+    @apply block w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400 transition-colors duration-150;
+  }
+
+  /* Centralized secondary button token */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 shadow-xs transition-colors;
+  }
+}
+
+/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -21,11 +65,11 @@
   border-radius: 9999px;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: #475569;
+  background: #334155;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: #475569;
 }

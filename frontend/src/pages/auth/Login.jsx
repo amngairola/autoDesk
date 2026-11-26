@@ -51,14 +51,14 @@ export const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative transition-colors duration-200">
       {/* Theme Toggle in Top Right */}
       <div className="absolute top-4 right-4">
         <button
           onClick={toggleTheme}
           aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-amber-300 shadow-xs transition-colors"
+          className="p-2.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-amber-300 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-850 transition-colors"
         >
           {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
         </button>
@@ -77,7 +77,7 @@ export const Login = () => {
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
-        <div className="bg-white dark:bg-slate-800 py-8 px-6 sm:px-10 shadow-sm border border-slate-200 dark:border-slate-700 rounded-2xl transition-colors">
+        <div className="bg-white dark:bg-slate-900 py-8 px-6 sm:px-10 shadow-xs border border-slate-200/90 dark:border-slate-800 rounded-2xl transition-colors">
           {isExpired && (
             <div className="mb-4 p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 rounded-lg text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -107,7 +107,7 @@ export const Login = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"
+                  className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400 transition-colors"
                 />
               </div>
             </div>
@@ -126,7 +126,7 @@ export const Login = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"
+                  className="block w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400 transition-colors"
                 />
               </div>
             </div>
@@ -142,7 +142,7 @@ export const Login = () => {
           </form>
 
           {/* Quick Demo Logins for Assessor Convenience */}
-          <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700">
+          <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
             <p className="text-[11px] font-semibold text-slate-400 dark:text-slate-400 uppercase tracking-wider text-center mb-2.5">
               Quick Fill Demo Accounts
             </p>
@@ -150,7 +150,7 @@ export const Login = () => {
               <button
                 type="button"
                 onClick={() => setEmail('admin@example.com')}
-                className="py-1.5 px-2 bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-700 dark:text-slate-300 font-medium text-center transition-colors"
+                className="py-1.5 px-2 bg-slate-50 dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-750 rounded-lg text-slate-700 dark:text-slate-300 font-medium text-center transition-colors"
                 title="Fills admin email; enter your configured ADMIN_PASSWORD"
               >
                 Admin (admin@example.com)
@@ -158,7 +158,7 @@ export const Login = () => {
               <button
                 type="button"
                 onClick={() => handleDemoFill('alice@example.com', 'UserPassword123!')}
-                className="py-1.5 px-2 bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg text-slate-700 dark:text-slate-300 font-medium text-center transition-colors"
+                className="py-1.5 px-2 bg-slate-50 dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-750 rounded-lg text-slate-700 dark:text-slate-300 font-medium text-center transition-colors"
                 title="Fills seeded test user credentials"
               >
                 User (alice@example.com)

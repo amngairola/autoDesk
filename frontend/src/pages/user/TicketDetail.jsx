@@ -183,7 +183,7 @@ export const TicketDetail = () => {
         <div className="flex items-center gap-3">
           <Link
             to="/dashboard"
-            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-white dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors"
+            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-white dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-850 rounded-lg border border-transparent hover:border-slate-200 dark:hover:border-slate-800 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
@@ -204,7 +204,7 @@ export const TicketDetail = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsEditing(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-750 rounded-lg shadow-2xs transition-colors"
             >
               <Edit2 className="w-3.5 h-3.5" />
               Edit Ticket
@@ -212,7 +212,7 @@ export const TicketDetail = () => {
             <button
               onClick={handleDeleteTicket}
               disabled={deleteTicketMutation.isPending}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg shadow-2xs transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-850 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-lg shadow-2xs transition-colors disabled:opacity-50"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Delete
@@ -225,8 +225,8 @@ export const TicketDetail = () => {
         {/* Main Content Area: Description + Comments / Timeline */}
         <div className="lg:col-span-2 space-y-6">
           {/* Ticket Description Card */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs p-6 space-y-4 transition-colors">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6 space-y-4 transition-colors">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
               <div className="flex items-center gap-2">
                 <User className="w-3.5 h-3.5" />
                 <span>Opened by {ticket.createdBy?.name || 'User'}</span>
@@ -243,13 +243,13 @@ export const TicketDetail = () => {
           </div>
 
           {/* Tabs: Comments vs Activity */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden transition-colors">
-            <div className="flex border-b border-slate-100 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/80">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
+            <div className="flex border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850/80">
               <button
                 onClick={() => setActiveTab('comments')}
                 className={`flex-1 py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 border-b-2 transition-colors ${
                   activeTab === 'comments'
-                    ? 'border-brand-600 text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-800'
+                    ? 'border-brand-600 text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-900'
                     : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -260,7 +260,7 @@ export const TicketDetail = () => {
                 onClick={() => setActiveTab('activity')}
                 className={`flex-1 py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 border-b-2 transition-colors ${
                   activeTab === 'activity'
-                    ? 'border-brand-600 text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-800'
+                    ? 'border-brand-600 text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-900'
                     : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
@@ -286,7 +286,7 @@ export const TicketDetail = () => {
                           className={`p-4 rounded-xl border text-sm space-y-2 transition-colors ${
                             isStaff
                               ? 'bg-brand-50/40 dark:bg-brand-950/40 border-brand-200/80 dark:border-brand-800/60 ml-4'
-                              : 'bg-slate-50/70 dark:bg-slate-750/50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 mr-4'
+                              : 'bg-slate-50/70 dark:bg-slate-850/60 border-slate-200/80 dark:border-slate-800 mr-4'
                           }`}
                         >
                           <div className="flex items-center justify-between text-xs">
@@ -296,7 +296,7 @@ export const TicketDetail = () => {
                               </span>
                               <RoleBadge role={comment.author?.role} />
                             </div>
-                            <span className="text-[11px] text-slate-400 dark:text-slate-400">
+                            <span className="text-[11px] text-slate-400 dark:text-slate-500">
                               {new Date(comment.createdAt).toLocaleString(undefined, {
                                 month: 'short',
                                 day: 'numeric',
@@ -316,11 +316,11 @@ export const TicketDetail = () => {
 
                 {/* Comment Form */}
                 {ticket.status === 'CLOSED' ? (
-                  <div className="p-3.5 bg-slate-100 dark:bg-slate-700/60 rounded-xl text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
+                  <div className="p-3.5 bg-slate-100 dark:bg-slate-800/70 rounded-xl text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
                     This ticket has been marked as CLOSED. New comments are disabled.
                   </div>
                 ) : (
-                  <form onSubmit={handleCommentSubmit} className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+                  <form onSubmit={handleCommentSubmit} className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Post a Reply
                     </label>
@@ -330,7 +330,7 @@ export const TicketDetail = () => {
                       onChange={(e) => setNewComment(e.target.value)}
                       placeholder="Add information, response, or follow-up questions..."
                       required
-                      className="w-full px-3.5 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                      className="w-full px-3.5 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400"
                     />
                     <div className="flex justify-end">
                       <button
@@ -350,22 +350,22 @@ export const TicketDetail = () => {
             {/* Activity History Timeline */}
             {activeTab === 'activity' && (
               <div className="p-6">
-                <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-700">
+                <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
                   {activities.map((act) => (
                     <div key={act._id} className="relative group">
-                      <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-slate-800 bg-brand-500 shadow-2xs" />
+                      <div className="absolute -left-[27px] top-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-slate-900 bg-brand-500 shadow-2xs" />
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 text-xs">
                           <span className="font-semibold text-slate-800 dark:text-slate-200">
                             {act.action.replace('_', ' ')}
                           </span>
-                          <span className="text-slate-400">by</span>
+                          <span className="text-slate-400 dark:text-slate-500">by</span>
                           <span className="font-medium text-slate-700 dark:text-slate-300">
                             {act.actor?.name || 'System'}
                           </span>
                         </div>
                         {act.details && (
-                          <div className="text-xs text-slate-600 dark:text-slate-300 font-mono bg-slate-50 dark:bg-slate-900 p-2 rounded-lg border border-slate-100 dark:border-slate-700 inline-block">
+                          <div className="text-xs text-slate-600 dark:text-slate-300 font-mono bg-slate-50 dark:bg-slate-950 p-2 rounded-lg border border-slate-100 dark:border-slate-800 inline-block">
                             {act.action === 'STATUS_CHANGED' && (
                               <span>
                                 Status changed: <b>{act.details.oldStatus}</b> → <b>{act.details.newStatus}</b>
@@ -404,8 +404,8 @@ export const TicketDetail = () => {
 
         {/* Right Sidebar: Ticket Metadata */}
         <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs p-6 space-y-4 transition-colors">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-700">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6 space-y-4 transition-colors">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-800">
               Ticket Details
             </h3>
 
@@ -425,14 +425,14 @@ export const TicketDetail = () => {
                 <CategoryBadge category={ticket.category} />
               </div>
 
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-700">
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
                 <span className="text-slate-400 dark:text-slate-400 block mb-1">Assigned Support Agent</span>
                 <p className="font-medium text-slate-800 dark:text-slate-200">
                   {ticket.assignedTo ? ticket.assignedTo.name : 'Unassigned (In triage)'}
                 </p>
               </div>
 
-              <div className="pt-2 border-t border-slate-100 dark:border-slate-700">
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
                 <span className="text-slate-400 dark:text-slate-400 block mb-1">Created At</span>
                 <p className="font-medium text-slate-800 dark:text-slate-200">
                   {new Date(ticket.createdAt).toLocaleString()}
@@ -452,13 +452,13 @@ export const TicketDetail = () => {
 
       {/* Edit Ticket Modal (for OPEN status tickets) */}
       {isEditing && (
-        <div className="fixed inset-0 bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl max-w-lg w-full p-6 space-y-4 border border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200 dark:border-slate-750 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-slate-900 dark:text-white text-sm">Edit Ticket Details</h3>
               <button
                 onClick={() => setIsEditing(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -478,7 +478,7 @@ export const TicketDetail = () => {
                   value={editForm.title}
                   onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
                   required
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400"
                 />
               </div>
 
@@ -487,7 +487,7 @@ export const TicketDetail = () => {
                 <select
                   value={editForm.category}
                   onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400"
                 >
                   <option value="TECHNICAL">TECHNICAL</option>
                   <option value="BILLING">BILLING</option>
@@ -503,15 +503,15 @@ export const TicketDetail = () => {
                   value={editForm.description}
                   onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
                   required
-                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-brand-500"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 dark:focus:border-brand-400"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                  className="px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
