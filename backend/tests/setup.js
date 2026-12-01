@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
-const { registerTicketEventListeners } = require('../src/events/ticket.listeners');
+const { MongoMemoryReplSet } = require('mongodb-memory-server');
+const { startOutboxWorker, stopOutboxWorker } = require('../src/events/ticket.listeners');
 
 let mongoServer;
 
@@ -10,17 +10,14 @@ beforeAll(async () => {
   process.env.JWT_SECRET = 'test_jwt_secret_key_for_unit_and_integration_tests_123';
   process.env.JWT_EXPIRES_IN = '1d';
 
-  // Initialize event listeners once
-  registerTicketEventListeners();
-
-  // Spin up in-memory MongoDB instance with extended launch timeout for Windows
-  mongoServer = await MongoMemoryServer.create({
-    instance: {
-      launchTimeout: 60000,
-    },
+  // Transactions require a replica set; use one for integration tests.
+  mongoServer = await MongoMemoryReplSet.create({
+    replSet: { count: 1, storageEngine: 'wiredTiger' },
+    instanceOpts: [{ launchTimeout: 60000 }],
   });
   const uri = mongoServer.getUri();
   await mongoose.connect(uri);
+  startOutboxWorker();
 });
 
 afterEach(async () => {
@@ -34,6 +31,7 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
+  stopOutboxWorker();
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
   }

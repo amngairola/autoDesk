@@ -2,7 +2,7 @@ const Comment = require('../models/Comment');
 const Ticket = require('../models/Ticket');
 const ApiError = require('../utils/ApiError');
 const appEventEmitter = require('../events/eventEmitter');
-const { TICKET_EVENTS } = require('../events/ticket.events');
+const { enqueueOutboxEvent, withTransaction } = require('../events/outbox');
 
 class CommentService {
   /**
@@ -23,26 +23,21 @@ class CommentService {
       throw new ApiError(400, 'Cannot add comments to a closed ticket');
     }
 
-    const comment = await Comment.create({
-      ticket: ticket._id,
-      author: user._id,
-      message,
+    const comment = await withTransaction(async (session) => {
+      const [created] = await Comment.create([{ ticket: ticket._id, author: user._id, message }], { session });
+      await enqueueOutboxEvent(session, 'ticket.commentAdded', {
+        ticket: { _id: ticket._id, title: ticket.title, createdBy: ticket.createdBy, assignedTo: ticket.assignedTo },
+        comment: { _id: created._id },
+        actor: { _id: user._id, name: user.name, role: user.role },
+      });
+      return created;
     });
+    appEventEmitter.emit('outbox.wakeup');
 
     const populatedComment = await Comment.findById(comment._id).populate(
       'author',
       'name email role'
     );
-
-    try {
-      appEventEmitter.emit(TICKET_EVENTS.COMMENT_ADDED, {
-        ticket,
-        comment: populatedComment,
-        actor: user,
-      });
-    } catch (err) {
-      console.error('[Event Emit Error]:', err.message);
-    }
 
     return populatedComment;
   }

@@ -3,7 +3,7 @@ const User = require('../models/User');
 const ActivityLog = require('../models/ActivityLog');
 const ApiError = require('../utils/ApiError');
 const appEventEmitter = require('../events/eventEmitter');
-const { TICKET_EVENTS } = require('../events/ticket.events');
+const { enqueueOutboxEvent, withTransaction } = require('../events/outbox');
 
 class AdminService {
   /**
@@ -87,6 +87,7 @@ class AdminService {
     const { status, priority, assignedTo } = updateData;
     const oldStatus = ticket.status;
     const oldPriority = ticket.priority;
+    const oldAssignedTo = ticket.assignedTo ? ticket.assignedTo.toString() : null;
 
     let statusChanged = false;
     let priorityChanged = false;
@@ -113,41 +114,30 @@ class AdminService {
       }
     }
 
-    await ticket.save();
+    const assignedChanged = oldAssignedTo !== (ticket.assignedTo ? ticket.assignedTo.toString() : null);
+
+    const eventPayload = {
+      ticket: { _id: ticket._id, title: ticket.title, createdBy: ticket.createdBy },
+      actor: { _id: adminUser._id, name: adminUser.name, role: adminUser.role },
+      oldStatus, newStatus: ticket.status, oldPriority, newPriority: ticket.priority,
+    };
+    await withTransaction(async (session) => {
+      await ticket.save({ session });
+      if (statusChanged) {
+        await enqueueOutboxEvent(session, 'ticket.statusChanged', eventPayload);
+        if (ticket.status === 'RESOLVED') await enqueueOutboxEvent(session, 'ticket.resolved', eventPayload);
+      }
+      if (priorityChanged) await enqueueOutboxEvent(session, 'ticket.priorityChanged', eventPayload);
+      if (assignedChanged) await enqueueOutboxEvent(session, 'ticket.assigned', {
+        ...eventPayload,
+        assignedTo: ticket.assignedTo ? { id: ticket.assignedTo } : null,
+      });
+    });
+    if (statusChanged || priorityChanged || assignedChanged) appEventEmitter.emit('outbox.wakeup');
 
     const populatedTicket = await Ticket.findById(ticket._id)
       .populate('createdBy', 'name email role')
       .populate('assignedTo', 'name email role');
-
-    // Emit events decoupled with error boundary
-    try {
-      if (statusChanged) {
-        appEventEmitter.emit(TICKET_EVENTS.STATUS_CHANGED, {
-          ticket: populatedTicket,
-          actor: adminUser,
-          oldStatus,
-          newStatus: ticket.status,
-        });
-
-        if (ticket.status === 'RESOLVED') {
-          appEventEmitter.emit(TICKET_EVENTS.RESOLVED, {
-            ticket: populatedTicket,
-            actor: adminUser,
-          });
-        }
-      }
-
-      if (priorityChanged) {
-        appEventEmitter.emit(TICKET_EVENTS.PRIORITY_CHANGED, {
-          ticket: populatedTicket,
-          actor: adminUser,
-          oldPriority,
-          newPriority: ticket.priority,
-        });
-      }
-    } catch (err) {
-      console.error('[Event Emit Error]:', err.message);
-    }
 
     return populatedTicket;
   }
@@ -166,25 +156,21 @@ class AdminService {
       throw new ApiError(400, 'Assigned target must be a valid administrator');
     }
 
+    const previousAssignedTo = ticket.assignedTo;
     ticket.assignedTo = assignedAdmin._id;
-    await ticket.save();
+    await withTransaction(async (session) => {
+      await ticket.save({ session });
+      await enqueueOutboxEvent(session, 'ticket.assigned', {
+        ticket: { _id: ticket._id, title: ticket.title, createdBy: ticket.createdBy },
+        actor: { _id: adminUser._id, name: adminUser.name, role: adminUser.role },
+        assignedTo: { id: assignedAdmin._id, name: assignedAdmin.name, previousId: previousAssignedTo },
+      });
+    });
+    appEventEmitter.emit('outbox.wakeup');
 
     const populatedTicket = await Ticket.findById(ticket._id)
       .populate('createdBy', 'name email role')
       .populate('assignedTo', 'name email role');
-
-    // Record activity
-    await ActivityLog.create({
-      ticket: ticket._id,
-      actor: adminUser._id,
-      action: 'TICKET_UPDATED',
-      details: {
-        assignedTo: {
-          id: assignedAdmin._id,
-          name: assignedAdmin.name,
-        },
-      },
-    });
 
     return populatedTicket;
   }

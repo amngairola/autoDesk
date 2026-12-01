@@ -1,241 +1,146 @@
-const appEventEmitter = require('./eventEmitter');
-const { TICKET_EVENTS } = require('./ticket.events');
+const mongoose = require('mongoose');
+const OutboxEvent = require('../models/OutboxEvent');
 const ActivityLog = require('../models/ActivityLog');
 const Notification = require('../models/Notification');
 const User = require('../models/User');
+const appEventEmitter = require('./eventEmitter');
 
-let isListenersRegistered = false;
+const MAX_ATTEMPTS = 8;
+const BASE_BACKOFF_MS = 1000;
+const POLL_INTERVAL_MS = 1000;
+const LEASE_MS = 30000;
 
-/**
- * Register all event listeners.
- * MUST be invoked once during server/app initialization.
- * Guaranteed idempotent: subsequent invocations are no-ops.
- */
-const registerTicketEventListeners = () => {
-  if (isListenersRegistered) {
-    return;
+const idOf = (value) => value?._id || value;
+
+const processTicketEvent = async (event, session) => {
+  const { type, payload, _id: eventId } = event;
+  const { ticket = {}, actor = {}, changes, oldStatus, newStatus, oldPriority, newPriority,
+    comment = {}, ticketId, ticketTitle, ownerId } = payload;
+  const ticketIdValue = idOf(ticket._id || ticketId);
+  const actorId = idOf(actor._id || actor);
+  const owner = idOf(ticket.createdBy || ownerId);
+  const ticketName = ticket.title || ticketTitle || 'ticket';
+  const activity = async (action, details = {}) => ActivityLog.updateOne(
+    { eventId },
+    { $setOnInsert: { eventId, ticket: ticketIdValue, actor: actorId, action, details } },
+    { upsert: true, session }
+  );
+  const notify = async (recipient, message, notificationType) => {
+    if (!recipient) return;
+    await Notification.updateOne(
+      { eventId, recipient },
+      { $setOnInsert: { eventId, recipient, ticket: ticketIdValue, message, type: notificationType } },
+      { upsert: true, session }
+    );
+  };
+
+  if (type === 'ticket.created') {
+    await activity('TICKET_CREATED', { title: ticket.title, category: ticket.category, priority: ticket.priority, status: ticket.status });
+    const admins = await User.find({ role: 'ADMIN', _id: { $ne: actorId } }).select('_id').session(session);
+    for (const admin of admins) await notify(admin._id, `New ticket created by ${actor.name || 'User'}: "${ticketName}"`, 'TICKET_CREATED');
+  } else if (type === 'ticket.updated') {
+    await activity('TICKET_UPDATED', changes || {});
+    if (String(owner) !== String(actorId)) await notify(owner, `Ticket "${ticketName}" details have been updated.`, 'STATUS_UPDATED');
+  } else if (type === 'ticket.statusChanged') {
+    await activity('STATUS_CHANGED', { oldStatus, newStatus });
+    if (newStatus !== 'RESOLVED' && String(owner) !== String(actorId))
+      await notify(owner, `Ticket "${ticketName}" status changed to ${newStatus}.`, 'STATUS_UPDATED');
+  } else if (type === 'ticket.priorityChanged') {
+    await activity('PRIORITY_CHANGED', { oldPriority, newPriority });
+    if (String(owner) !== String(actorId)) await notify(owner, `Ticket "${ticketName}" priority changed to ${newPriority}.`, 'PRIORITY_UPDATED');
+  } else if (type === 'ticket.commentAdded') {
+    await activity('COMMENT_ADDED', { commentId: idOf(comment._id || comment), authorRole: actor.role });
+    if (String(actorId) === String(owner)) {
+      if (ticket.assignedTo) await notify(idOf(ticket.assignedTo), `New response on ticket "${ticketName}" from user.`, 'NEW_COMMENT');
+      else {
+        const admins = await User.find({ role: 'ADMIN' }).select('_id').session(session);
+        for (const admin of admins) if (String(admin._id) !== String(actorId)) await notify(admin._id, `New comment on ticket "${ticketName}"`, 'NEW_COMMENT');
+      }
+    } else await notify(owner, `Support team commented on your ticket "${ticketName}".`, 'NEW_COMMENT');
+  } else if (type === 'ticket.resolved') {
+    await activity('TICKET_RESOLVED', { resolvedAt: new Date() });
+    if (String(owner) !== String(actorId)) await notify(owner, `Your ticket "${ticketName}" has been marked as RESOLVED.`, 'TICKET_RESOLVED');
+  } else if (type === 'ticket.deleted') {
+    await activity('TICKET_DELETED', { title: ticketName, deletedAt: new Date() });
+  } else if (type === 'ticket.assigned') {
+    await activity('TICKET_UPDATED', { assignedTo: payload.assignedTo });
+    if (String(owner) !== String(actorId)) await notify(owner, `Ticket "${ticketName}" was assigned to a support agent.`, 'TICKET_ASSIGNED');
+  } else {
+    throw new Error(`Unknown outbox event type: ${type}`);
   }
-  isListenersRegistered = true;
-  // 1. TICKET CREATED
-  appEventEmitter.on(TICKET_EVENTS.CREATED, async ({ ticket, actor }) => {
-    try {
-      // Create immutable activity log
-      await ActivityLog.create({
-        ticket: ticket._id,
-        actor: actor._id,
-        action: 'TICKET_CREATED',
-        details: {
-          title: ticket.title,
-          category: ticket.category,
-          priority: ticket.priority,
-          status: ticket.status,
-        },
-      });
-
-      // Notify all active administrators about new incoming ticket
-      const admins = await User.find({ role: 'ADMIN' }).select('_id');
-      const notifications = admins
-        .filter((admin) => admin._id.toString() !== actor._id.toString())
-        .map((admin) => ({
-          recipient: admin._id,
-          ticket: ticket._id,
-          message: `New ticket created by ${actor.name || 'User'}: "${ticket.title}"`,
-          type: 'TICKET_CREATED',
-        }));
-
-      if (notifications.length > 0) {
-        await Notification.insertMany(notifications);
-      }
-    } catch (err) {
-      console.error(`[Event Error] ${TICKET_EVENTS.CREATED}:`, err.message);
-    }
-  });
-
-  // 2. TICKET UPDATED
-  appEventEmitter.on(TICKET_EVENTS.UPDATED, async ({ ticket, actor, changes }) => {
-    try {
-      await ActivityLog.create({
-        ticket: ticket._id,
-        actor: actor._id,
-        action: 'TICKET_UPDATED',
-        details: changes,
-      });
-
-      const ownerId = ticket.createdBy._id || ticket.createdBy;
-      if (ownerId.toString() !== actor._id.toString()) {
-        await Notification.create({
-          recipient: ownerId,
-          ticket: ticket._id,
-          message: `Ticket "${ticket.title}" details have been updated.`,
-          type: 'STATUS_UPDATED',
-        });
-      }
-    } catch (err) {
-      console.error(`[Event Error] ${TICKET_EVENTS.UPDATED}:`, err.message);
-    }
-  });
-
-  // 3. STATUS CHANGED
-  appEventEmitter.on(TICKET_EVENTS.STATUS_CHANGED, async ({ ticket, actor, oldStatus, newStatus }) => {
-    try {
-      await ActivityLog.create({
-        ticket: ticket._id,
-        actor: actor._id,
-        action: 'STATUS_CHANGED',
-        details: { oldStatus, newStatus },
-      });
-
-      const ownerId = ticket.createdBy._id || ticket.createdBy;
-      // If new status is RESOLVED, the dedicated RESOLVED event handles the notification to avoid duplicates
-      if (newStatus !== 'RESOLVED' && ownerId.toString() !== actor._id.toString()) {
-        await Notification.create({
-          recipient: ownerId,
-          ticket: ticket._id,
-          message: `Ticket "${ticket.title}" status changed to ${newStatus}.`,
-          type: 'STATUS_UPDATED',
-        });
-      }
-    } catch (err) {
-      console.error(`[Event Error] ${TICKET_EVENTS.STATUS_CHANGED}:`, err.message);
-    }
-  });
-
-  // 4. PRIORITY CHANGED
-  appEventEmitter.on(TICKET_EVENTS.PRIORITY_CHANGED, async ({ ticket, actor, oldPriority, newPriority }) => {
-    try {
-      await ActivityLog.create({
-        ticket: ticket._id,
-        actor: actor._id,
-        action: 'PRIORITY_CHANGED',
-        details: { oldPriority, newPriority },
-      });
-
-      const ownerId = ticket.createdBy._id || ticket.createdBy;
-      if (ownerId.toString() !== actor._id.toString()) {
-        await Notification.create({
-          recipient: ownerId,
-          ticket: ticket._id,
-          message: `Ticket "${ticket.title}" priority changed to ${newPriority}.`,
-          type: 'PRIORITY_UPDATED',
-        });
-      }
-    } catch (err) {
-      console.error(`[Event Error] ${TICKET_EVENTS.PRIORITY_CHANGED}:`, err.message);
-    }
-  });
-
-  // 5. COMMENT ADDED
-  appEventEmitter.on(TICKET_EVENTS.COMMENT_ADDED, async ({ ticket, comment, actor }) => {
-    try {
-      await ActivityLog.create({
-        ticket: ticket._id,
-        actor: actor._id,
-        action: 'COMMENT_ADDED',
-        details: {
-          commentId: comment._id,
-          authorRole: actor.role,
-        },
-      });
-
-      const ownerId = (ticket.createdBy._id || ticket.createdBy).toString();
-      const actorId = actor._id.toString();
-
-      // If user commented, notify assigned admin or all admins
-      if (actorId === ownerId) {
-        if (ticket.assignedTo) {
-          const assignedAdminId = (ticket.assignedTo._id || ticket.assignedTo).toString();
-          if (assignedAdminId !== actorId) {
-            await Notification.create({
-              recipient: assignedAdminId,
-              ticket: ticket._id,
-              message: `New response on ticket "${ticket.title}" from user.`,
-              type: 'NEW_COMMENT',
-            });
-          }
-        } else {
-          // Notify admins
-          const admins = await User.find({ role: 'ADMIN' }).select('_id');
-          const notifications = admins
-            .filter((admin) => admin._id.toString() !== actorId)
-            .map((admin) => ({
-              recipient: admin._id,
-              ticket: ticket._id,
-              message: `New comment on ticket "${ticket.title}"`,
-              type: 'NEW_COMMENT',
-            }));
-          if (notifications.length > 0) {
-            await Notification.insertMany(notifications);
-          }
-        }
-      } else {
-        // Admin commented, notify user/owner
-        await Notification.create({
-          recipient: ownerId,
-          ticket: ticket._id,
-          message: `Support team commented on your ticket "${ticket.title}".`,
-          type: 'NEW_COMMENT',
-        });
-      }
-    } catch (err) {
-      console.error(`[Event Error] ${TICKET_EVENTS.COMMENT_ADDED}:`, err.message);
-    }
-  });
-
-  // 6. TICKET RESOLVED
-  appEventEmitter.on(TICKET_EVENTS.RESOLVED, async ({ ticket, actor }) => {
-    try {
-      await ActivityLog.create({
-        ticket: ticket._id,
-        actor: actor._id,
-        action: 'TICKET_RESOLVED',
-        details: {
-          resolvedAt: new Date(),
-        },
-      });
-
-      const ownerId = ticket.createdBy._id || ticket.createdBy;
-      if (ownerId.toString() !== actor._id.toString()) {
-        await Notification.create({
-          recipient: ownerId,
-          ticket: ticket._id,
-          message: `Your ticket "${ticket.title}" has been marked as RESOLVED.`,
-          type: 'TICKET_RESOLVED',
-        });
-      }
-    } catch (err) {
-      console.error(`[Event Error] ${TICKET_EVENTS.RESOLVED}:`, err.message);
-    }
-  });
-
-  // 7. TICKET DELETED
-  appEventEmitter.on(TICKET_EVENTS.DELETED, async ({ ticketId, ticketTitle, actor, ownerId }) => {
-    try {
-      await ActivityLog.create({
-        ticket: ticketId,
-        actor: actor._id,
-        action: 'TICKET_DELETED',
-        details: {
-          title: ticketTitle,
-          deletedAt: new Date(),
-        },
-      });
-    } catch (err) {
-      console.error(`[Event Error] ${TICKET_EVENTS.DELETED}:`, err.message);
-    }
-  });
-
-  console.log('[Events] Ticket event listeners initialized successfully.');
 };
 
-/**
- * Reset listeners flag (strictly for testing harness isolation)
- */
-const _resetListenersForTesting = () => {
-  appEventEmitter.removeAllListeners();
-  isListenersRegistered = false;
+let timer;
+let running = false;
+let stopped = false;
+let wakeRequested = false;
+
+const claimNext = async () => OutboxEvent.findOneAndUpdate({
+  $or: [
+    { status: 'PENDING', nextAttemptAt: { $lte: new Date() } },
+    { status: 'PROCESSING', lockUntil: { $lte: new Date() } },
+  ],
+}, { $set: { status: 'PROCESSING', lockUntil: new Date(Date.now() + LEASE_MS) }, $inc: { attempts: 1 } }, {
+  sort: { createdAt: 1 }, new: true,
+});
+
+const processOne = async () => {
+  const event = await claimNext();
+  if (!event) return false;
+  try {
+    // Business side effects and processed marker commit together. Unique eventId indexes
+    // also protect against duplicate delivery across workers or after a crash.
+    const session = await mongoose.startSession();
+    try {
+      await session.withTransaction(async () => {
+        await processTicketEvent(event, session);
+        await OutboxEvent.updateOne({ _id: event._id }, {
+          $set: { status: 'PROCESSED', processedAt: new Date(), lockUntil: null, lastError: null },
+        }, { session });
+      });
+    } finally { await session.endSession(); }
+  } catch (error) {
+    const terminal = event.attempts >= MAX_ATTEMPTS;
+    const delay = Math.min(BASE_BACKOFF_MS * (2 ** (event.attempts - 1)), 5 * 60 * 1000);
+    await OutboxEvent.updateOne({ _id: event._id }, { $set: {
+      status: terminal ? 'FAILED' : 'PENDING',
+      nextAttemptAt: new Date(Date.now() + delay), lockUntil: null,
+      lastError: error.message.slice(0, 1000),
+    } });
+    console.error(`[Outbox] event ${event._id} failed (attempt ${event.attempts}/${MAX_ATTEMPTS}):`, error.message);
+  }
+  return true;
 };
 
-module.exports = {
-  registerTicketEventListeners,
-  _resetListenersForTesting,
+const drain = async () => {
+  if (running || stopped) return;
+  running = true;
+  try {
+    do {
+      wakeRequested = false;
+      while (!stopped && await processOne()) { /* drain available events */ }
+    } while (wakeRequested && !stopped);
+  } catch (error) {
+    console.error('[Outbox] worker poll failed:', error.message);
+  } finally { running = false; }
 };
+
+const startOutboxWorker = () => {
+  stopped = false;
+  appEventEmitter.on('outbox.wakeup', drain);
+  timer = setInterval(drain, POLL_INTERVAL_MS);
+  timer.unref?.();
+  drain();
+};
+
+const stopOutboxWorker = () => {
+  stopped = true;
+  if (timer) clearInterval(timer);
+  appEventEmitter.removeListener('outbox.wakeup', drain);
+};
+
+// Kept as a compatibility export for existing test setup; durable processing starts
+// explicitly from server.js after MongoDB is connected.
+const registerTicketEventListeners = () => {};
+
+module.exports = { registerTicketEventListeners, startOutboxWorker, stopOutboxWorker, processTicketEvent };

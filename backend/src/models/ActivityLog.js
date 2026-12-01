@@ -33,6 +33,7 @@ const activityLogSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       default: {},
     },
+    eventId: { type: mongoose.Schema.Types.ObjectId, ref: 'OutboxEvent' },
   },
   {
     timestamps: true,
@@ -40,6 +41,7 @@ const activityLogSchema = new mongoose.Schema(
 );
 
 activityLogSchema.index({ ticket: 1, createdAt: -1 });
+activityLogSchema.index({ eventId: 1 }, { unique: true, sparse: true });
 
 const ActivityLog = mongoose.model('ActivityLog', activityLogSchema);
 

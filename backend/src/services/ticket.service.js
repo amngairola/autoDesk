@@ -4,7 +4,7 @@ const Notification = require('../models/Notification');
 const ActivityLog = require('../models/ActivityLog');
 const ApiError = require('../utils/ApiError');
 const appEventEmitter = require('../events/eventEmitter');
-const { TICKET_EVENTS } = require('../events/ticket.events');
+const { enqueueOutboxEvent, withTransaction } = require('../events/outbox');
 
 class TicketService {
   /**
@@ -13,28 +13,21 @@ class TicketService {
   async createTicket(ticketData, user) {
     const { title, description, category, priority } = ticketData;
 
-    const ticket = await Ticket.create({
-      title,
-      description,
-      category,
-      priority: priority || 'MEDIUM',
-      status: 'OPEN',
-      createdBy: user._id,
+    const ticket = await withTransaction(async (session) => {
+      const [created] = await Ticket.create([{
+        title, description, category, priority: priority || 'MEDIUM', status: 'OPEN', createdBy: user._id,
+      }], { session });
+      await enqueueOutboxEvent(session, 'ticket.created', {
+        ticket: { _id: created._id, title: created.title, category: created.category, priority: created.priority, status: created.status, createdBy: created.createdBy },
+        actor: { _id: user._id, name: user.name, role: user.role },
+      });
+      return created;
     });
+    appEventEmitter.emit('outbox.wakeup');
 
     const populatedTicket = await Ticket.findById(ticket._id)
       .populate('createdBy', 'name email role')
       .populate('assignedTo', 'name email role');
-
-    // Emit event asynchronously with error boundary
-    try {
-      appEventEmitter.emit(TICKET_EVENTS.CREATED, {
-        ticket: populatedTicket,
-        actor: user,
-      });
-    } catch (err) {
-      console.error('[Event Emit Error]:', err.message);
-    }
 
     return populatedTicket;
   }
@@ -142,21 +135,19 @@ class TicketService {
       return ticket;
     }
 
-    await ticket.save();
+    const eventPayload = {
+      ticket: { _id: ticket._id, title: ticket.title, createdBy: ticket.createdBy },
+      actor: { _id: user._id, name: user.name, role: user.role }, changes,
+    };
+    await withTransaction(async (session) => {
+      await ticket.save({ session });
+      await enqueueOutboxEvent(session, 'ticket.updated', eventPayload);
+    });
+    appEventEmitter.emit('outbox.wakeup');
 
     const populatedTicket = await Ticket.findById(ticket._id)
       .populate('createdBy', 'name email role')
       .populate('assignedTo', 'name email role');
-
-    try {
-      appEventEmitter.emit(TICKET_EVENTS.UPDATED, {
-        ticket: populatedTicket,
-        actor: user,
-        changes,
-      });
-    } catch (err) {
-      console.error('[Event Emit Error]:', err.message);
-    }
 
     return populatedTicket;
   }
@@ -179,22 +170,16 @@ class TicketService {
 
     // Clean up associated comments and notifications to maintain consistency
     // Note: ActivityLog audit records are deliberately preserved for compliance history
-    await Promise.all([
-      Ticket.deleteOne({ _id: ticketId }),
-      Comment.deleteMany({ ticket: ticketId }),
-      Notification.deleteMany({ ticket: ticketId }),
-    ]);
-
-    try {
-      appEventEmitter.emit(TICKET_EVENTS.DELETED, {
-        ticketId,
-        ticketTitle,
-        actor: user,
-        ownerId,
+    await withTransaction(async (session) => {
+      await Ticket.deleteOne({ _id: ticketId }, { session });
+      await Comment.deleteMany({ ticket: ticketId }, { session });
+      await Notification.deleteMany({ ticket: ticketId }, { session });
+      await enqueueOutboxEvent(session, 'ticket.deleted', {
+        ticketId, ticketTitle, ownerId,
+        actor: { _id: user._id, name: user.name, role: user.role },
       });
-    } catch (err) {
-      console.error('[Event Emit Error]:', err.message);
-    }
+    });
+    appEventEmitter.emit('outbox.wakeup');
 
     return { message: 'Ticket deleted successfully' };
   }

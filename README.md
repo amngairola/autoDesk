@@ -45,7 +45,7 @@ Comprehensive, clear, and beginner-friendly technical documentation is available
 AutoDesk is designed to solve real-world helpdesk challenges:
 - **Separation of Concerns:** Business logic lives strictly in services; controllers handle HTTP request/response formatting; middleware handles cross-cutting concerns (auth, RBAC, input validation, error handling).
 - **IDOR Protection:** Ownership is strictly validated in database queries; queries for unauthorized or non-existent tickets return `404 Not Found` to prevent resource enumeration attacks.
-- **Event-Driven Decoupling:** Side effects such as audit logging and notification generation are emitted via an asynchronous event bus and executed without blocking HTTP responses or risking transactional integrity.
+- **Reliable Event Processing:** Ticket changes and outbox events are committed in one MongoDB transaction. A retrying worker writes audit logs and notifications idempotently; an in-process EventEmitter only wakes the worker early.
 - **High-Performance UI:** Built with Vite, React 18, Tailwind CSS, and TanStack Query, offering instant feedback, clean typography, responsive data tables, and an intuitive user interface.
 
 ---
@@ -354,24 +354,22 @@ support-ticket-system/
 
 ## 8. Event-Driven Architecture
 
-Secondary actions (audit logging and notifications) are decoupled from primary controllers using Node.js `EventEmitter`.
+Secondary actions (audit logging and notifications) are processed from a MongoDB outbox. Ticket services store the ticket change and event in the same transaction. A background worker polls pending events, retries failures with exponential backoff, and uses the EventEmitter only as a local wake-up hint.
 
 ### Event Lifecycle:
 ```
 [User / Admin HTTP Request]
             │
             ▼
-   [Ticket Service] ── Saves ticket to DB ──► [HTTP Response Sent Immediately]
-            │
-            ▼ (Decoupled Emission)
-   appEventEmitter.emit('ticket.statusChanged', { ticket, actor, oldStatus, newStatus })
-            │
-            ├──────────────────────────────────────────┐
-            ▼                                          ▼
-   [ActivityLog Listener]                    [Notification Listener]
-   - Writes immutable log entry              - Queries target recipients
-   - Records actor & old/new details         - Generates in-app notifications
-   - Non-blocking (try/catch protected)      - Prevents duplicate alerts
+   [Ticket Service] ── MongoDB transaction ──► [Ticket Change + Outbox Event]
+            │                                             │
+            ▼                                             ▼
+      [HTTP Response]                            [Retrying Outbox Worker]
+                                                        │
+                                      ┌─────────────────┴─────────────────┐
+                                      ▼                                   ▼
+                               [ActivityLog]                        [Notification]
+                              eventId unique                     eventId + recipient unique
 ```
 
 ### Supported Events:
@@ -390,12 +388,11 @@ The API enforces valid administrative ticket status transitions:
 - `RESOLVED` ➔ `IN_PROGRESS`, `CLOSED`
 - `CLOSED` ➔ `IN_PROGRESS` (reopening a closed ticket requires moving it to in-progress)
 
-### In-Memory EventEmitter Limitations & Production Roadmap:
-- **In-Memory Volatility:** Events processed in memory are lost if the Node process restarts or crashes before listeners finish executing.
-- **Single Process Bound:** Node.js `EventEmitter` does not distribute across multiple clustered instances or containers.
-- **Production Solution:**
-  1. **Message Broker:** Introduce Redis Streams, RabbitMQ, or Apache Kafka for durable, horizontally distributed event handling.
-  2. **Transactional Outbox Pattern:** Store events in a MongoDB `outbox` collection within the same database transaction as the business operation, then poll or tail the change stream with a worker process (Debezium / custom worker) to guarantee **at-least-once delivery**.
+### Outbox Operation and Deployment Requirement:
+- MongoDB transactions require a replica set. MongoDB Atlas supports this; local MongoDB must be configured as a replica set.
+- Outbox events are processed at least once. Failures retry with exponential backoff up to eight attempts, then become `FAILED` for inspection.
+- The browser still polls `/api/notifications` every 15 seconds. The durable outbox prevents losing event work; it does not provide push delivery. WebSockets or server-sent events could reduce notification display latency later.
+- A broker such as Redis Streams or RabbitMQ could be added for high-volume distributed workloads; it is not required for the current MongoDB-backed worker.
 
 ---
 
@@ -623,9 +620,9 @@ npm test
    - *Decision:* When a regular user queries or attempts to modify a ticket that does not belong to them, the API responds with `404 Not Found` rather than `403 Forbidden`.
    - *Rationale:* Prevents attacker reconnaissance and ticket enumeration (IDOR attacks). An attacker cannot determine whether a ticket ID exists in the database.
 
-2. **Decoupled Asynchronous EventEmitter for Side Effects:**
-   - *Decision:* Secondary actions like writing audit records and generating user notifications are dispatched via `appEventEmitter` outside the main HTTP transaction.
-   - *Rationale:* Keeps ticket creation and update response times minimal. A slow notification write or listener failure will never fail an already-committed ticket operation.
+2. **Transactional Outbox for Side Effects:**
+   - *Decision:* Ticket/comment changes and their outbox events are written in one MongoDB transaction. A background worker performs audit and notification writes with retries.
+   - *Rationale:* A committed business update cannot be left without its durable event. The in-memory EventEmitter is only a latency optimization; polling recovers events after process restarts.
 
 3. **Restricting Ticket Edits & Deletions to `OPEN` Status:**
    - *Decision:* Regular users can modify ticket parameters or delete a ticket only while it remains in `OPEN` state.
@@ -639,16 +636,16 @@ npm test
    - *Decision:* Deleting an eligible `OPEN` ticket cascades to associated `Comment` and `Notification` collections to prevent dangling pointers, while preserving `ActivityLog` records.
    - *Rationale:* Guarantees database referential integrity without leaving orphaned notifications or comments, while maintaining historical audit logs for compliance.
 
-6. **Event Listener Idempotency & Safe Emission Guard:**
-   - *Decision:* `registerTicketEventListeners()` incorporates an idempotency flag to guarantee listeners are attached strictly once, and `appEventEmitter.emit()` is wrapped in a safe handler.
-   - *Rationale:* Prevents duplicate notifications/logs during application reloads and guarantees that unhandled listener errors can never fail a successfully committed database operation.
+6. **Idempotent Event Consumption:**
+   - *Decision:* Each outbox event has a stable MongoDB ID; activity logs have a unique event ID and notifications have a unique `(eventId, recipient)` key.
+   - *Rationale:* The worker may retry or reclaim an event after a crash, but those unique keys prevent duplicate side effects.
 
 ---
 
 ## 17. Known Limitations
 
-1. **In-Memory Event Bus:**
-   - Events emitted through Node's `EventEmitter` exist only within process memory. Under horizontal auto-scaling (multiple server nodes), events are not broadcast across instances. In enterprise production, this should be upgraded to Redis Pub/Sub or Kafka.
+1. **Worker Scaling:**
+   - Multiple instances can safely poll the shared outbox using expiring processing leases, but high-volume workloads would benefit from a dedicated worker deployment and operational metrics for events in retry or terminal failure.
 2. **Polling vs. WebSockets for Notifications:**
    - In-app notifications use polling intervals (15 seconds) rather than WebSockets (Socket.IO). This simplifies server statefulness and deployment to serverless or containerized tiers without requiring a sticky-session load balancer.
 3. **Local Storage Bearer Token Trade-Off:**

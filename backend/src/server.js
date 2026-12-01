@@ -1,17 +1,15 @@
 require('dotenv').config();
 const app = require('./app');
 const connectDB = require('./config/database');
-const { registerTicketEventListeners } = require('./events/ticket.listeners');
+const { startOutboxWorker, stopOutboxWorker } = require('./events/ticket.listeners');
 
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
-    // 1. Initialize Event Listeners
-    registerTicketEventListeners();
-
-    // 2. Connect to Database
+    // Connect before starting the durable outbox consumer.
     await connectDB();
+    startOutboxWorker();
 
     // 3. Start HTTP Server
     const server = app.listen(PORT, () => {
@@ -39,6 +37,7 @@ const startServer = async () => {
     // Handle SIGTERM
     process.on('SIGTERM', () => {
       console.log('👋 SIGTERM RECEIVED. Shutting down gracefully');
+      stopOutboxWorker();
       server.close(() => {
         console.log('💥 Process terminated!');
       });

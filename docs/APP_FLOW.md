@@ -12,9 +12,11 @@ Every major operation in AutoDesk follows this clean, predictable sequence:
 [React Page]  ──>  [api/axios.js]  ──>  [Express Route]  ──>  [Middleware (Auth/Validation)]
       ▲                                                              │
       │                                                              ▼
-[State / UI Update]  <──  [JSON Response]  <──  [Controller]  <──  [Service]  <──>  [Mongoose Model / MongoDB]
-                                                      │
-                                                      └─►  [EventEmitter]  ─►  [Listeners] (Async Logs & Alerts)
+[State / UI Update]  <──  [JSON Response]  <──  [Controller]  <──  [Service]  <──>  [Mongoose / MongoDB]
+                                                      │       (same transaction)
+                                                      └─►  [Outbox Event] ─► [Retrying Worker]
+                                                                                ├─► ActivityLog
+                                                                                └─► Notification ─► GET /api/notifications
 ```
 
 ---

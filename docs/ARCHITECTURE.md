@@ -22,16 +22,19 @@ flowchart TD
         Validators["Input Validation (express-validator)"]
         Controllers["Controllers (HTTP Request/Response handling)"]
         Services["Services (Domain Rules, Authorization & Logic)"]
-        EventBus["Node.js EventEmitter (In-Process Event Bus)"]
-        Listeners["Event Listeners (Background Logs & Alerts)"]
+        Outbox["MongoDB Transactional Outbox"]
+        Worker["Retrying Outbox Worker"]
+        Wakeup["EventEmitter (Worker Wake-Up Hint)"]
 
         Security --> Routes
         Routes --> AuthMW
         AuthMW --> Validators
         Validators --> Controllers
         Controllers --> Services
-        Services -.->|Emit Events| EventBus
-        EventBus --> Listeners
+        Services -->|Same transaction| Outbox
+        Services -.->|Wake early| Wakeup
+        Wakeup --> Worker
+        Outbox --> Worker
     end
 
     subgraph Database ["Data Tier (MongoDB Atlas)"]
@@ -62,7 +65,8 @@ flowchart TD
   - **Controllers:** Parse request bodies/query params and format standard JSON envelopes using `ApiResponse`.
   - **Services:** Pure business rules, database queries, and ticket ownership validation.
   - **Models:** Declarative Mongoose schemas with type casting, validation, and compound indexes.
-- **Event Bus:** In-process publisher-subscriber pattern using native Node.js `EventEmitter` to create audit logs and notifications asynchronously without blocking the user response.
+- **Reliable events:** Services save the business change and outbox event in one MongoDB transaction. A worker polls, claims, retries, and processes events. Node's `EventEmitter` only wakes a local worker early; polling recovers work after restarts.
+- **Idempotency:** Outbox event IDs are unique keys on audit logs; notification uniqueness is enforced per `(eventId, recipient)`, so retries do not duplicate side effects.
 
 ### Data Tier (Database)
 - **Database:** MongoDB Atlas (NoSQL Document Store).
@@ -161,15 +165,13 @@ AutoDesk strictly separates concerns into three distinct layers:
 
 ---
 
-## 6. Asynchronous Event Handling
+## 6. Transactional Outbox and Notification Handling
 
-AutoDesk decouples secondary actions (audit logging and user notifications) using an in-process Node.js `EventEmitter`:
+1. A service opens a MongoDB session and transaction.
+2. It writes the ticket/comment mutation and an `OutboxEvent` document in that same transaction. Both commit, or neither does.
+3. After commit, the service emits `outbox.wakeup` as a best-effort local hint. The worker also polls every second, so a missed wake-up or process restart does not lose committed events.
+4. The worker claims a pending event with a short lease, processes audit and notification writes, and marks the event processed in a transaction.
+5. Failures are retried with exponential backoff. After eight attempts, the event is marked `FAILED` for inspection.
+6. Unique `eventId` keys on activity logs and `(eventId, recipient)` on notifications make a repeated delivery safe.
 
-1. **Emission:** When a ticket is created, updated, resolved, or commented on, the service method emits a typed event:
-   ```javascript
-   appEventEmitter.emit(TICKET_EVENTS.STATUS_UPDATED, { ticket, oldStatus, newStatus, actor });
-   ```
-2. **Listener Handlers:** `ticket.listeners.js` subscribes to these events and persists an `ActivityLog` document and a `Notification` document.
-3. **Resilience:**
-   - Listeners are registered with an idempotency guard (`isListenersRegistered`) to prevent duplicate handlers.
-   - Each listener is wrapped in a `try/catch` block, ensuring that any logging or notification glitch never interrupts or fails the main user request.
+MongoDB transactions require a replica set. MongoDB Atlas supports this; a local MongoDB deployment must be configured as a replica set. The browser notification dropdown uses TanStack Query to fetch `/api/notifications` every 15 seconds. That is near-real-time polling, not WebSockets or server-sent events.

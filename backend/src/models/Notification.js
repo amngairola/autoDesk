@@ -36,6 +36,7 @@ const notificationSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    eventId: { type: mongoose.Schema.Types.ObjectId, ref: 'OutboxEvent' },
   },
   {
     timestamps: true,
@@ -43,6 +44,7 @@ const notificationSchema = new mongoose.Schema(
 );
 
 notificationSchema.index({ recipient: 1, isRead: 1, createdAt: -1 });
+notificationSchema.index({ eventId: 1, recipient: 1 }, { unique: true, sparse: true });
 
 const Notification = mongoose.model('Notification', notificationSchema);
 
